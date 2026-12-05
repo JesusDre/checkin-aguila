@@ -38,6 +38,26 @@ js/
 | 4 | Geocercas (Haversine), secuencia de ruta y checklist | etiqueta `integrante-4` |
 | 5 | Tickets automáticos y panel de supervisión | etiqueta `integrante-5` |
 
+## Flujo de trabajo con ramas
+
+```
+feature/integrante-N  →  dev  →  main (producción / GitHub Pages)
+```
+
+- **`main` está protegida:** nadie puede hacer push directo; solo entra por Pull Request desde `dev`.
+- **`dev`** es la rama por defecto: aquí se juntan los cambios de todos.
+- Cada integrante trabaja en su propia rama:
+
+```bash
+git checkout dev
+git pull
+git checkout -b feature/integrante-2
+# ... commits por funcionalidad ...
+git push -u origin feature/integrante-2
+```
+
+Después abrir un Pull Request de `feature/integrante-N` hacia `dev`.
+
 ## Estrategias de caché (`sw.js`)
 
 | Caché | Qué guarda | Estrategia |
