@@ -5,7 +5,7 @@
    Sin async/await: solo Promesas.
    ========================================================= */
 
-var VERSION = 'v1';
+var VERSION = 'v2';
 var CACHE_SHELL = 'shell-' + VERSION;
 var CACHE_DATOS = 'datos-' + VERSION;   // rutas, puntos, checklists, inspectores
 

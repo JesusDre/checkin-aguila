@@ -8,8 +8,10 @@
 
 var eventoInstalacion = null;
 
+// El iPad con iPadOS se presenta como Mac, por eso revisamos también la pantalla táctil
 function esIOS() {
-  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
 
 function yaInstalada() {
