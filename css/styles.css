@@ -116,7 +116,6 @@ select, input, textarea {
 .grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
 
 
-.camara video { width: 100%; border-radius: var(--radio); background: #000; }
 
 /* ---------- Navegación inferior ---------- */
 .app-nav {

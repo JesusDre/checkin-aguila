@@ -1,6 +1,6 @@
 /* =========================================================
    camera-helper.js – Evidencia fotográfica (Integrante 3)
-   Usa <video id="camara-video"> y <canvas id="canvas-compresion"> de index.html.
+   Agregar en index.html <video id="camara-video" autoplay playsinline muted> y <canvas id="canvas-compresion" hidden>.
    RN-06: ancho máximo 800 px, JPEG calidad 0.7. Llamar track.stop() al terminar.
    ========================================================= */
 var Camara = {
