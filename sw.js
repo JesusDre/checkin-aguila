@@ -5,7 +5,7 @@
    Sin async/await: solo Promesas.
    ========================================================= */
 
-var VERSION = 'v1';
+var VERSION = 'v2';
 var CACHE_SHELL = 'shell-' + VERSION;
 var CACHE_DATOS = 'datos-' + VERSION;   // rutas, puntos, checklists, inspectores
 
@@ -67,19 +67,17 @@ function cacheFirst(peticion) {
 /* ---------- Estrategia: Cache First con TTL (catálogos) ----------
    Guardamos la respuesta con una cabecera extra "x-sw-timestamp"
    que indica cuándo se guardó. Si ya pasaron 24 h, pedimos a la red;
-   si no hay red, usamos la copia vieja para no detener el rondín. */
+   si no hay red, usamos la copia vieja para no detener el rondín.
+   Las cabeceras de una respuesta de red no se pueden modificar,
+   por eso creamos una respuesta nueva con el mismo cuerpo. */
 function guardarConFecha(peticion, respuesta) {
   var cabeceras = new Headers(respuesta.headers);
   cabeceras.set('x-sw-timestamp', Date.now());
+  var respuestaConFecha = new Response(respuesta.body, { status: respuesta.status, headers: cabeceras });
 
-  return respuesta.blob().then(function (cuerpo) {
-    var respuestaConFecha = new Response(cuerpo, { headers: cabeceras });
-    return caches.open(CACHE_DATOS).then(function (cache) {
-      return cache.put(peticion, respuestaConFecha.clone()).then(function () {
-        return respuestaConFecha;
-      });
-    });
-  });
+  return caches.open(CACHE_DATOS)
+    .then(function (cache) { return cache.put(peticion, respuestaConFecha.clone()); })
+    .then(function () { return respuestaConFecha; });
 }
 
 function estaVencida(respuesta) {
