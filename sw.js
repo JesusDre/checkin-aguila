@@ -7,6 +7,9 @@
 
 var VERSION = 'v1';
 var CACHE_SHELL = 'shell-' + VERSION;
+var CACHE_DATOS = 'datos-' + VERSION;   // rutas, puntos, checklists, inspectores
+
+var TTL_DATOS = 24 * 60 * 60 * 1000;    // 24 horas en milisegundos
 
 // App Shell: todo lo necesario para abrir la app sin red
 var ARCHIVOS_SHELL = [
@@ -58,9 +61,55 @@ function cacheFirst(peticion) {
   });
 }
 
+/* ---------- Estrategia: Cache First con TTL (catálogos) ----------
+   Guardamos la respuesta con una cabecera extra "x-sw-timestamp"
+   que indica cuándo se guardó. Si ya pasaron 24 h, pedimos a la red;
+   si no hay red, usamos la copia vieja para no detener el rondín. */
+function guardarConFecha(peticion, respuesta) {
+  var cabeceras = new Headers(respuesta.headers);
+  cabeceras.set('x-sw-timestamp', Date.now());
+
+  return respuesta.blob().then(function (cuerpo) {
+    var respuestaConFecha = new Response(cuerpo, { headers: cabeceras });
+    return caches.open(CACHE_DATOS).then(function (cache) {
+      return cache.put(peticion, respuestaConFecha.clone()).then(function () {
+        return respuestaConFecha;
+      });
+    });
+  });
+}
+
+function estaVencida(respuesta) {
+  var guardadaEn = Number(respuesta.headers.get('x-sw-timestamp'));
+  return Date.now() - guardadaEn > TTL_DATOS;
+}
+
+function cacheFirstConTTL(peticion) {
+  return caches.match(peticion).then(function (respuestaCache) {
+    if (respuestaCache && !estaVencida(respuestaCache)) {
+      return respuestaCache;                          // fresca: la usamos
+    }
+    return fetch(peticion)
+      .then(function (respuestaRed) { return guardarConFecha(peticion, respuestaRed); })
+      .catch(function () { return respuestaCache; }); // sin red: usamos la vieja
+  });
+}
+
 /* ---------- FETCH: elegir estrategia según la URL ---------- */
+var URLS_CATALOGOS = ['rutas.json', 'puntos.json', 'inspectores.json'];
+
+function esCatalogo(url) {
+  return URLS_CATALOGOS.some(function (archivo) { return url.indexOf('/api/' + archivo) !== -1; });
+}
+
 self.addEventListener('fetch', function (evento) {
   if (evento.request.method !== 'GET') { return; } // los POST van directo a la red
 
-  evento.respondWith(cacheFirst(evento.request));
+  var url = evento.request.url;
+
+  if (esCatalogo(url)) {
+    evento.respondWith(cacheFirstConTTL(evento.request));
+  } else {
+    evento.respondWith(cacheFirst(evento.request));
+  }
 });
