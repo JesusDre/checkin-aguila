@@ -18,7 +18,6 @@ icons/              Iconos 192, 512 y apple-touch-icon
 js/
   app.js            Arranque, navegación y estado de red          (I1)
   install.js        Botón de instalación y guía iOS               (I1)
-  storage.js        Cuota de almacenamiento                       (I1)
   db-helper.js      IndexedDB + Outbox                            (I2)
   geo-helper.js     Geolocalización con pre-permiso               (I3)
   camera-helper.js  Cámara con pre-permiso y compresión           (I3)
@@ -81,10 +80,6 @@ Al leerla:
 Se intenta la red para ver los tickets más recientes; si falla, se usa la caché.
 Después de guardar, si hay más de 30 entradas se borra la primera de `cache.keys()`
 (es la más antigua, porque las devuelve en orden de inserción).
-
-### Gestión de almacenamiento
-En *Ajustes* se muestra el uso con `navigator.storage.estimate()`, se pide
-`navigator.storage.persist()` y se puede borrar la caché de catálogos.
 
 ### Versionado
 Al cambiar `VERSION` en `sw.js`, el evento `activate` borra todas las cachés que no

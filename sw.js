@@ -5,7 +5,7 @@
    Sin async/await: solo Promesas.
    ========================================================= */
 
-var VERSION = 'v2';
+var VERSION = 'v3';
 var CACHE_SHELL = 'shell-' + VERSION;
 var CACHE_DATOS = 'datos-' + VERSION;   // rutas, puntos, checklists, inspectores
 
@@ -22,7 +22,6 @@ var ARCHIVOS_SHELL = [
   './css/styles.css',
   './js/app.js',
   './js/install.js',
-  './js/storage.js',
   './js/db-helper.js',
   './js/geo-helper.js',
   './js/camera-helper.js',
